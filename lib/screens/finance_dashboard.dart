@@ -228,11 +228,9 @@ class _FinanceDashboardState extends State<FinanceDashboard> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return NewTransaction(
-          onAddTx: _addTransaction,
-        );
-      },
+      builder: (_) => NewTransaction(
+        onAddTx: _addTransaction,
+      ),
     );
   }
 
