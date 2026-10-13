@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class NewTransaction extends StatefulWidget {
-  final Function(String, double, String) onAddTx;
+  final Future<bool> Function(String, double, String) onAddTx;
 
   const NewTransaction({super.key, required this.onAddTx});
 
@@ -13,6 +13,7 @@ class _NewTransactionState extends State<NewTransaction> {
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
   String _selectedCategory = 'Food';
+  bool _saving = false;
 
   final Map<String, IconData> _categoryIcons = {
     'Food': Icons.restaurant,
@@ -21,14 +22,24 @@ class _NewTransactionState extends State<NewTransaction> {
     'Bills': Icons.receipt_long,
   };
 
-  void _submitData() {
-    final enteredTitle = _titleController.text;
-    final enteredAmount = double.tryParse(_amountController.text) ?? 0.0;
-
-    if (enteredTitle.isEmpty || enteredAmount <= 0) return;
-
-    widget.onAddTx(enteredTitle, enteredAmount, _selectedCategory);
-    Navigator.of(context).pop();
+  Future<void> _submitData() async {
+    if (_saving) return;
+    final title = _titleController.text.trim();
+    final amount = double.tryParse(_amountController.text.trim().replaceAll(',', ''));
+    if (title.isEmpty || amount == null || !amount.isFinite || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a title and a valid amount greater than zero.')),
+      );
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final saved = await widget.onAddTx(title, amount, _selectedCategory);
+      if (!mounted) return;
+      if (saved) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -167,10 +178,10 @@ class _NewTransactionState extends State<NewTransaction> {
           ),
           const SizedBox(height: 20),
           ElevatedButton.icon(
-            onPressed: _submitData,
+            onPressed: _saving ? null : _submitData,
             icon: const Icon(Icons.save, color: Colors.white),
-            label: const Text(
-              'Save Expense',
+            label: Text(
+              _saving ? 'Saving...' : 'Save Expense',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold,color: Colors.white,),
 
             ),
