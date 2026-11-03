@@ -1,22 +1,17 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'database/database_initializer.dart';
 import 'screens/finance_dashboard.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (!kIsWeb &&
-      (Platform.isWindows ||
-          Platform.isLinux ||
-          Platform.isMacOS)) {
-    sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
-  }
+  // Initialize SQLite for Android, Windows or Chrome.
+  await initializeDatabase();
 
   runApp(const SmartSpendApp());
 }
+
 class SmartSpendApp extends StatelessWidget {
   const SmartSpendApp({super.key});
 
@@ -26,34 +21,58 @@ class SmartSpendApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'SmartSpend AI',
 
-      // Automatically follows phone theme
-      themeMode: ThemeMode.system,
+      // Always use premium dark theme
+      themeMode: ThemeMode.dark,
 
-      // Light Theme
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF4F7F6),
+        brightness: Brightness.dark,
+
+        scaffoldBackgroundColor: const Color(0xFF07171E),
+
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.teal,
-          primary: const Color(0xFF00695C),
-          secondary: const Color(0xFF00BFA5),
+          seedColor: const Color(0xFF19C99B),
+          brightness: Brightness.dark,
+          primary: const Color(0xFF19C99B),
+          secondary: const Color(0xFFB4F7DF),
+          surface: const Color(0xFF10252D),
         ),
+
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF07171E),
+          foregroundColor: Colors.white,
+          elevation: 0,
+        ),
+
         cardTheme: CardThemeData(
-          elevation: 2,
-          color: Colors.white,
+          color: const Color(0xFF10252D),
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
         ),
-      ),
 
-      // Dark Theme
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.teal,
-          brightness: Brightness.dark,
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF17333A),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide.none,
+          ),
+        ),
+
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF19C99B),
+            foregroundColor: const Color(0xFF07171E),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 15,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
         ),
       ),
 
