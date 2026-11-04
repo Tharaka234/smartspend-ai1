@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,6 +5,7 @@ import '../models/transaction.dart';
 import '../services/database_helper.dart';
 import '../widgets/new_transaction.dart';
 import '../widgets/spending_chart.dart';
+import 'transaction_history_screen.dart';
 
 class SpendColors {
   static const bg = Color(0xFF07171E);
@@ -550,6 +549,23 @@ class _FinanceDashboardState extends State<FinanceDashboard> {
               color: SpendColors.mint,
             ),
           ),
+        IconButton(
+          icon: const Icon(Icons.history_rounded),
+          tooltip: 'Transaction History',
+          onPressed: () async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                const TransactionHistoryScreen(),
+              ),
+            );
+
+            if (mounted) {
+              await _loadData();
+            }
+          },
+        ),
       ],
     );
   }
