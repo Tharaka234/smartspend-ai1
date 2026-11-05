@@ -1,15 +1,20 @@
+
 import 'package:sqflite/sqflite.dart' hide Transaction;
 import 'package:path/path.dart';
+
 import '../models/transaction.dart';
 
 class DatabaseHelper {
   DatabaseHelper._privateConstructor();
-  static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
+
+  static final DatabaseHelper instance =
+  DatabaseHelper._privateConstructor();
 
   static Database? _database;
 
   Future<Database> get database async {
     if (_database != null) return _database!;
+
     _database = await _initDatabase();
     return _database!;
   }
@@ -18,7 +23,7 @@ class DatabaseHelper {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, 'smart_spend.db');
 
-    return await openDatabase(
+    return openDatabase(
       path,
       version: 1,
       onCreate: _onCreate,
@@ -37,9 +42,10 @@ class DatabaseHelper {
     ''');
   }
 
-  // Insert a new transaction.
+  // INSERT
   Future<void> insertTransaction(Transaction tx) async {
     final db = await database;
+
     await db.insert(
       'transactions',
       tx.toMap(),
@@ -47,20 +53,48 @@ class DatabaseHelper {
     );
   }
 
-  // Fetch all transactions, most recent first.
+  // READ
   Future<List<Transaction>> getTransactions() async {
     final db = await database;
-    final result = await db.query('transactions', orderBy: 'date DESC');
-    return result.map((row) => Transaction.fromMap(row)).toList();
+
+    final result = await db.query(
+      'transactions',
+      orderBy: 'date DESC',
+    );
+
+    return result
+        .map((row) => Transaction.fromMap(row))
+        .toList();
   }
 
-  // Delete a single transaction by id.
+  // UPDATE
+  Future<void> updateTransaction(Transaction tx) async {
+    final db = await database;
+
+    final rows = await db.update(
+      'transactions',
+      tx.toMap(),
+      where: 'id = ?',
+      whereArgs: [tx.id],
+    );
+
+    if (rows == 0) {
+      throw Exception('Transaction not found');
+    }
+  }
+
+  // DELETE
   Future<void> deleteTransaction(String id) async {
     final db = await database;
-    await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+
+    await db.delete(
+      'transactions',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
-  // Delete all transactions ("Clear All").
+  // CLEAR ALL
   Future<void> clearTransactions() async {
     final db = await database;
     await db.delete('transactions');
