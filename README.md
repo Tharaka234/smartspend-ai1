@@ -154,7 +154,7 @@ Make sure you have installed:
  1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone:-https://github.com/Tharaka234/smartspend-ai1.git
 ```
 
  2. Navigate to the Project
