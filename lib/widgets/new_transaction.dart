@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 // ============================================================
-// SMARTSPEND - PREMIUM ADD EXPENSE
+// SMARTSPEND AI - PREMIUM ADD EXPENSE V2
+// Responsive Android / Desktop / Web
 // ============================================================
 
 class NewTransaction extends StatefulWidget {
@@ -23,14 +24,21 @@ class NewTransaction extends StatefulWidget {
 }
 
 class _NewTransactionState extends State<NewTransaction> {
+  // ==========================================================
   // COLORS
+  // ==========================================================
+
   static const Color primary = Color(0xFF087F69);
   static const Color darkGreen = Color(0xFF123E36);
   static const Color background = Color(0xFFF6F9F8);
   static const Color textDark = Color(0xFF122A28);
   static const Color textGrey = Color(0xFF71847E);
+  static const Color fieldBorder = Color(0xFFE7EFEB);
 
+  // ==========================================================
   // CONTROLLERS
+  // ==========================================================
+
   final TextEditingController _titleController =
   TextEditingController();
 
@@ -41,10 +49,12 @@ class _NewTransactionState extends State<NewTransaction> {
   GlobalKey<FormState>();
 
   String _selectedCategory = 'Food';
-
   bool _isSaving = false;
 
-  // CATEGORY DATA
+  // ==========================================================
+  // EXPENSE CATEGORIES
+  // ==========================================================
+
   final List<Map<String, dynamic>> _categories = [
     {
       'name': 'Food',
@@ -59,16 +69,40 @@ class _NewTransactionState extends State<NewTransaction> {
       'iconColor': const Color(0xFF528CE0),
     },
     {
-      'name': 'Entertainment',
-      'icon': Icons.movie_rounded,
+      'name': 'Shopping',
+      'icon': Icons.shopping_bag_rounded,
       'color': const Color(0xFFF2E9FF),
       'iconColor': const Color(0xFF9567D8),
+    },
+    {
+      'name': 'Entertainment',
+      'icon': Icons.movie_rounded,
+      'color': const Color(0xFFFFE8F3),
+      'iconColor': const Color(0xFFD66AA1),
     },
     {
       'name': 'Bills',
       'icon': Icons.receipt_long_rounded,
       'color': const Color(0xFFFFE9E9),
       'iconColor': const Color(0xFFE06C6C),
+    },
+    {
+      'name': 'Health',
+      'icon': Icons.favorite_rounded,
+      'color': const Color(0xFFFFE8ED),
+      'iconColor': const Color(0xFFE75F77),
+    },
+    {
+      'name': 'Education',
+      'icon': Icons.school_rounded,
+      'color': const Color(0xFFE7F0FF),
+      'iconColor': const Color(0xFF508BE6),
+    },
+    {
+      'name': 'Groceries',
+      'icon': Icons.local_grocery_store_rounded,
+      'color': const Color(0xFFE1F6ED),
+      'iconColor': const Color(0xFF279C72),
     },
   ];
 
@@ -80,7 +114,7 @@ class _NewTransactionState extends State<NewTransaction> {
   }
 
   // ==========================================================
-  // SAVE EXPENSE
+  // SAVE EXPENSE - PRESERVE EXISTING SQLITE CALLBACK
   // ==========================================================
 
   Future<void> _saveExpense() async {
@@ -98,9 +132,7 @@ class _NewTransactionState extends State<NewTransaction> {
       _amountController.text.trim().replaceAll(',', ''),
     );
 
-    if (amount == null ||
-        !amount.isFinite ||
-        amount <= 0) {
+    if (amount == null || !amount.isFinite || amount <= 0) {
       _showError('Please enter a valid amount.');
       return;
     }
@@ -110,7 +142,8 @@ class _NewTransactionState extends State<NewTransaction> {
     });
 
     try {
-      // Calls FinanceDashboard's SQLite saving method.
+      // Existing FinanceDashboard callback.
+      // SQLite saving is handled by the parent screen.
       final bool success = await widget.onAddTx(
         title,
         amount,
@@ -120,8 +153,9 @@ class _NewTransactionState extends State<NewTransaction> {
       if (!mounted) return;
 
       if (success) {
-        // Close only after database save succeeds.
         Navigator.of(context).pop();
+      } else {
+        _showError('Expense could not be saved. Please try again.');
       }
     } catch (error, stackTrace) {
       debugPrint('Add expense error: $error');
@@ -146,13 +180,15 @@ class _NewTransactionState extends State<NewTransaction> {
   void _showError(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.redAccent,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: const Color(0xFFB93845),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   // ==========================================================
@@ -161,96 +197,109 @@ class _NewTransactionState extends State<NewTransaction> {
 
   @override
   Widget build(BuildContext context) {
-    final double keyboardHeight =
-        MediaQuery.of(context).viewInsets.bottom;
+    final media = MediaQuery.of(context);
+
+    final double keyboardHeight = media.viewInsets.bottom;
+    final double screenHeight = media.size.height;
+    final double screenWidth = media.size.width;
+
+    final double maxSheetWidth =
+    screenWidth >= 800 ? 720 : screenWidth;
+
+    final double maxSheetHeight =
+    (screenHeight * 0.92 - keyboardHeight)
+        .clamp(0.0, screenHeight)
+        .toDouble();
 
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: keyboardHeight,
-      ),
-      child: Container(
-        constraints: BoxConstraints(
-          maxHeight:
-          MediaQuery.of(context).size.height * 0.92 -
-              keyboardHeight,
-        ),
-        decoration: const BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(30),
+      padding: EdgeInsets.only(bottom: keyboardHeight),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: maxSheetWidth,
+            maxHeight: maxSheetHeight,
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // HEADER
-            _buildHeader(),
-
-            // FORM
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  22,
-                  24,
-                  22,
-                  30,
-                ),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                    children: [
-                      _buildAmountSection(),
-
-                      const SizedBox(height: 28),
-
-                      _buildTitleSection(),
-
-                      const SizedBox(height: 28),
-
-                      _buildCategorySection(),
-
-                      const SizedBox(height: 28),
-
-                      _buildDateSection(),
-
-                      const SizedBox(height: 32),
-
-                      _buildSaveButton(),
-
-                      const SizedBox(height: 14),
-
-                      const Center(
-                        child: Row(
-                          mainAxisAlignment:
-                          MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.lock_outline_rounded,
-                              size: 14,
-                              color: textGrey,
-                            ),
-                            SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'Your expense is stored securely on this device',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: textGrey,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+          child: Container(
+            decoration: const BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(30),
               ),
             ),
-          ],
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildHeader(),
+
+                Flexible(
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(
+                      22,
+                      24,
+                      22,
+                      30,
+                    ),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                        children: [
+                          _buildAmountSection(),
+
+                          const SizedBox(height: 28),
+
+                          _buildTitleSection(),
+
+                          const SizedBox(height: 28),
+
+                          _buildCategorySection(),
+
+                          const SizedBox(height: 28),
+
+                          _buildDateSection(),
+
+                          const SizedBox(height: 32),
+
+                          _buildSaveButton(),
+
+                          const SizedBox(height: 14),
+
+                          const Center(
+                            child: Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.lock_outline_rounded,
+                                  size: 14,
+                                  color: textGrey,
+                                ),
+                                SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'Your expense is stored locally on this device',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: textGrey,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -262,12 +311,8 @@ class _NewTransactionState extends State<NewTransaction> {
 
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(
-        22,
-        12,
-        22,
-        24,
-      ),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -283,7 +328,6 @@ class _NewTransactionState extends State<NewTransaction> {
       ),
       child: Column(
         children: [
-          // DRAG HANDLE
           Container(
             width: 42,
             height: 5,
@@ -300,11 +344,8 @@ class _NewTransactionState extends State<NewTransaction> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(
-                    alpha: 0.15,
-                  ),
-                  borderRadius:
-                  BorderRadius.circular(16),
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Icon(
                   Icons.add_card_rounded,
@@ -341,6 +382,7 @@ class _NewTransactionState extends State<NewTransaction> {
               ),
 
               IconButton(
+                tooltip: 'Close',
                 onPressed: _isSaving
                     ? null
                     : () => Navigator.of(context).pop(),
@@ -367,9 +409,7 @@ class _NewTransactionState extends State<NewTransaction> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFFE7EFEB),
-        ),
+        border: Border.all(color: fieldBorder),
       ),
       child: Column(
         children: [
@@ -409,7 +449,7 @@ class _NewTransactionState extends State<NewTransaction> {
                   ),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(
-                      RegExp(r'^\d*\.?\d{0,2}'),
+                      RegExp(r'^\d*\.?\d{0,2}$'),
                     ),
                   ],
                   textAlign: TextAlign.center,
@@ -448,6 +488,7 @@ class _NewTransactionState extends State<NewTransaction> {
 
           const Text(
             'Enter the amount in Sri Lankan Rupees',
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: textGrey,
               fontSize: 11,
@@ -476,15 +517,14 @@ class _NewTransactionState extends State<NewTransaction> {
         TextFormField(
           controller: _titleController,
           enabled: !_isSaving,
-          textCapitalization:
-          TextCapitalization.sentences,
+          textCapitalization: TextCapitalization.sentences,
           maxLength: 60,
           style: const TextStyle(
             color: textDark,
             fontWeight: FontWeight.w600,
           ),
           decoration: InputDecoration(
-            hintText: 'e.g. Lunch, Bus ticket, Shopping',
+            hintText: 'e.g. Lunch, Fuel, Shopping',
             hintStyle: const TextStyle(
               color: textGrey,
               fontSize: 13,
@@ -497,8 +537,7 @@ class _NewTransactionState extends State<NewTransaction> {
             filled: true,
             fillColor: Colors.white,
             counterText: '',
-            contentPadding:
-            const EdgeInsets.symmetric(
+            contentPadding: const EdgeInsets.symmetric(
               vertical: 20,
               horizontal: 16,
             ),
@@ -515,10 +554,10 @@ class _NewTransactionState extends State<NewTransaction> {
             ),
           ),
           validator: (value) {
-            if (value == null ||
-                value.trim().isEmpty) {
+            if (value == null || value.trim().isEmpty) {
               return 'Please enter an expense title';
             }
+
             return null;
           },
         ),
@@ -527,7 +566,7 @@ class _NewTransactionState extends State<NewTransaction> {
   }
 
   // ==========================================================
-  // CATEGORY SELECTOR
+  // RESPONSIVE CATEGORY SELECTOR
   // ==========================================================
 
   Widget _buildCategorySection() {
@@ -541,122 +580,168 @@ class _NewTransactionState extends State<NewTransaction> {
 
         const SizedBox(height: 14),
 
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: _categories.length,
-          gridDelegate:
-          const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            mainAxisExtent: 94,
-          ),
-          itemBuilder: (context, index) {
-            final category = _categories[index];
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final double width = constraints.maxWidth;
 
-            final String name =
-            category['name'] as String;
+            final int columns = width >= 650
+                ? 4
+                : width >= 470
+                ? 3
+                : width >= 270
+                ? 2
+                : 1;
 
-            final IconData icon =
-            category['icon'] as IconData;
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _categories.length,
+              gridDelegate:
+              SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                mainAxisExtent: 94,
+              ),
+              itemBuilder: (context, index) {
+                final category = _categories[index];
 
-            final Color bgColor =
-            category['color'] as Color;
+                final String name =
+                category['name'] as String;
 
-            final Color iconColor =
-            category['iconColor'] as Color;
+                final IconData icon =
+                category['icon'] as IconData;
 
-            final bool selected =
-                _selectedCategory == name;
+                final Color bgColor =
+                category['color'] as Color;
 
-            return InkWell(
-              onTap: _isSaving
-                  ? null
-                  : () {
-                setState(() {
-                  _selectedCategory = name;
-                });
+                final Color iconColor =
+                category['iconColor'] as Color;
 
-                HapticFeedback.selectionClick();
-              },
-              borderRadius: BorderRadius.circular(18),
-              child: AnimatedContainer(
-                duration:
-                const Duration(milliseconds: 220),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? const Color(0xFFE7F7F0)
-                      : Colors.white,
-                  borderRadius:
-                  BorderRadius.circular(18),
-                  border: Border.all(
-                    color: selected
-                        ? primary
-                        : const Color(0xFFE7EFEB),
-                    width: selected ? 1.8 : 1,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(9),
+                final bool selected =
+                    _selectedCategory == name;
+
+                return Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: _isSaving
+                        ? null
+                        : () {
+                      setState(() {
+                        _selectedCategory = name;
+                      });
+
+                      HapticFeedback.selectionClick();
+                    },
+                    borderRadius: BorderRadius.circular(18),
+                    child: AnimatedContainer(
+                      duration:
+                      const Duration(milliseconds: 220),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: bgColor,
+                        color: selected
+                            ? const Color(0xFFE7F7F0)
+                            : Colors.white,
                         borderRadius:
-                        BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        icon,
-                        color: iconColor,
-                        size: 20,
-                      ),
-                    ),
-
-                    const SizedBox(width: 9),
-
-                    Expanded(
-                      child: Text(
-                        name,
-                        maxLines: 2,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: selected
-                              ? FontWeight.w800
-                              : FontWeight.w600,
+                        BorderRadius.circular(18),
+                        border: Border.all(
                           color: selected
                               ? primary
-                              : textDark,
+                              : fieldBorder,
+                          width: selected ? 1.8 : 1,
                         ),
                       ),
-                    ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: bgColor,
+                              borderRadius:
+                              BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              icon,
+                              color: iconColor,
+                              size: 20,
+                            ),
+                          ),
 
-                    if (selected)
-                      const Icon(
-                        Icons.check_circle_rounded,
-                        color: primary,
-                        size: 17,
+                          const SizedBox(width: 8),
+
+                          Expanded(
+                            child: Text(
+                              name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: selected
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                                color: selected
+                                    ? primary
+                                    : textDark,
+                              ),
+                            ),
+                          ),
+
+                          if (selected)
+                            const Padding(
+                              padding: EdgeInsets.only(left: 3),
+                              child: Icon(
+                                Icons.check_circle_rounded,
+                                color: primary,
+                                size: 17,
+                              ),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
-              ),
+                    ),
+                  ),
+                );
+              },
             );
           },
+        ),
+
+        const SizedBox(height: 12),
+
+        Row(
+          children: [
+            const Icon(
+              Icons.check_circle_outline_rounded,
+              size: 16,
+              color: primary,
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                'Selected: $_selectedCategory',
+                style: const TextStyle(
+                  color: primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
   }
 
   // ==========================================================
-  // DATE SECTION
+  // TRANSACTION DATE
   // ==========================================================
 
   Widget _buildDateSection() {
     final now = DateTime.now();
 
     final String date =
-        '${now.day}/${now.month}/${now.year}';
+        '${now.day.toString().padLeft(2, '0')}/'
+        '${now.month.toString().padLeft(2, '0')}/'
+        '${now.year}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -676,9 +761,7 @@ class _NewTransactionState extends State<NewTransaction> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: const Color(0xFFE7EFEB),
-            ),
+            border: Border.all(color: fieldBorder),
           ),
           child: Row(
             children: [
@@ -706,8 +789,7 @@ class _NewTransactionState extends State<NewTransaction> {
                 ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE7F7F0),
-                  borderRadius:
-                  BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Text(
                   'Today',
@@ -746,8 +828,7 @@ class _NewTransactionState extends State<NewTransaction> {
         ),
         child: _isSaving
             ? const Row(
-          mainAxisAlignment:
-          MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
               width: 21,
@@ -768,8 +849,7 @@ class _NewTransactionState extends State<NewTransaction> {
           ],
         )
             : const Row(
-          mainAxisAlignment:
-          MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.check_circle_outline_rounded,
@@ -804,15 +884,15 @@ class _NewTransactionState extends State<NewTransaction> {
           color: primary,
           size: 20,
         ),
-
         const SizedBox(width: 9),
-
-        Text(
-          title,
-          style: const TextStyle(
-            color: textDark,
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: textDark,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ],
