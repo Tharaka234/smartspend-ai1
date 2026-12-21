@@ -1,4 +1,5 @@
 SmartSpend AI 💰
+
 AI-Powered Personal Finance Management Mobile Application
 
 SmartSpend AI is a modern personal finance management application built with **Flutter and Dart**. It helps users track expenses, manage budgets, monitor spending habits, and gain insights into their financial activities.
