@@ -72,29 +72,46 @@ By combining traditional expense tracking with AI-powered spending insights, Sma
 
 
 
- 🏗️ Project Structure
+## 🏗️ Project Structure
 
-
+```text
 smart_spend/
 │
 ├── lib/
+│   ├── database/
+│   │   ├── database_initializer.dart
+│   │   ├── database_initializer_io.dart
+│   │   └── database_initializer_web.dart
+│   │
+│   ├── models/
+│   │   └── transaction.dart
+│   │
 │   ├── screens/
-│   │   ├── finance_dashboard.dart
-│   │   ├── transaction_history_screen.dart
+│   │   ├── ai_insight_history_screen.dart
 │   │   ├── analytics_screen.dart
-│   │   ├── category_budget_screen.dart
 │   │   ├── budget_notification_screen.dart
 │   │   ├── budget_notification_settings_screen.dart
+│   │   ├── category_budget_screen.dart
+│   │   ├── finance_dashboard.dart
 │   │   ├── smart_insights_screen.dart
-│   │   └── ai_insight_history_screen.dart
+│   │   └── transaction_history_screen.dart
 │   │
 │   ├── services/
-│   │   ├── ai_insight_service.dart
 │   │   ├── ai_insight_history_service.dart
+│   │   ├── ai_insight_service.dart
 │   │   ├── budget_alert_service.dart
+│   │   ├── database_helper.dart
 │   │   └── spending_insights_service.dart
 │   │
+│   ├── test/
+│   │
 │   ├── widgets/
+│   │   ├── ai_insight_card.dart
+│   │   ├── budget_card.dart
+│   │   ├── monthly_report_card.dart
+│   │   ├── new_transaction.dart
+│   │   ├── spending_chart.dart
+│   │   └── summary_cards.dart
 │   │
 │   └── main.dart
 │
@@ -103,8 +120,22 @@ smart_spend/
 │   └── widget_test.dart
 │
 ├── pubspec.yaml
+├── pubspec.lock
+├── analysis_options.yaml
+├── .gitignore
 └── README.md
 ```
+
+Folder Descriptions
+
+| Folder | Description |
+|---|---|
+| `database/` | Database initialization for supported platforms |
+| `models/` | Application data models |
+| `screens/` | Main application screens |
+| `services/` | Business logic, database operations and AI integration |
+| `widgets/` | Reusable UI components |
+| `test/` | Automated application tests |
 
 
 
@@ -156,18 +187,21 @@ flutter run -d chrome
 
 To enable AI-powered spending insights, obtain a Gemini API key from Google AI Studio.
 
-Pass the API key through a Dart build-time environment variable:
+**Configure API Key in Android Studio:**
 
-```bash
-flutter run -d chrome \
-  --dart-define=GEMINI_API_KEY=YOUR_API_KEY \
-  --dart-define=GEMINI_MODEL=gemini-2.5-flash
+1. Open the project in Android Studio.
+2. Navigate to **Run → Edit Configurations**.
+3. Select your Flutter run configuration.
+4. Find the **Additional Run Args** field.
+5. Add the following arguments:
+
+```text
+--dart-define=GEMINI_API_KEY=YOUR_API_KEY
+--dart-define=GEMINI_MODEL=gemini-2.5-flash
 ```
 
-Replace `YOUR_API_KEY` with your own API key.
-
-
-
+6. Replace `YOUR_API_KEY` with your Gemini API key.
+7. Apply the changes and run the application.
 
 
 🧪 Testing
@@ -194,7 +228,6 @@ SmartSpend AI uses local storage technologies:
 - SharedPreferences: Stores application preferences and saved AI insight history.
 
 Data is stored locally rather than automatically synchronized between devices.
-
 
 
 🎯 Project Goals
