@@ -71,6 +71,15 @@ By combining traditional expense tracking with AI-powered spending insights, Sma
 | PDF | PDF report generation |
 | File Saver | Exporting generated reports |
 
+ 
+ 🛠️ Development Tools
+
+- Android Studio – Flutter application development and Android testing.
+- Git – Version control.
+- GitHub – Source code hosting and repository management.
+- Google Chrome – Flutter Web testing and debugging.
+- Google AI Studio – Gemini API key configuration and AI integration.
+
 
 
 ## 🏗️ Project Structure
