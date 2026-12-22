@@ -1,131 +1,263 @@
-# 💚 SmartSpend AI
-### Personal Finance & Smart Budget Management Application
+SmartSpend AI 💰
+### AI-Powered Personal Finance Management Application
 
-SmartSpend AI is a Flutter-based personal finance management application designed to help users track daily expenses, manage monthly budgets, analyze spending patterns, and make informed financial decisions through smart spending insights.
+SmartSpend AI is a modern personal finance management application built with **Flutter and Dart**. It helps users track expenses, manage budgets, monitor spending habits, and gain insights into their financial activities.
 
-The application features a modern, responsive dashboard with a premium dark-themed interface and local data storage.
+By combining traditional expense tracking with AI-powered spending insights, SmartSpend AI aims to make personal financial management smarter, simpler, and more accessible.
 
-## ✨ Key Features
 
-- **Financial Dashboard:** View monthly spending, remaining budget, transaction counts, and financial summaries.
-- **Expense Tracking:** Add, view, and delete expense transactions.
-- **Monthly Budget Management:** Set and update monthly spending limits.
-- **Budget Alerts:** Receive in-app budget notifications and warnings.
-- **Spending Analytics:** Visualize financial information using interactive charts.
-- **Category-Based Tracking:** Filter expenses and manage category budgets.
-- **Smart Spending Insights:** Receive rule-based financial insights based on spending activity.
-- **Transaction History:** Review previously recorded expenses.
-- **Local Data Persistence:** Store transaction records using SQLite.
-- **Responsive Design:** Support different screen sizes with desktop and mobile layouts.
 
-## 🛠️ Technology Stack
+ ✨ Key Features
+
+ 📊 Finance Dashboard
+- View an overview of your financial activities.
+- Monitor total expenses and spending summaries.
+- Access important financial information from a centralized dashboard.
+
+ 💳 Expense & Transaction Management
+- Add and manage daily expenses.
+- View transaction history.
+- Search and filter transactions.
+- Sort transactions based on available criteria.
+- Edit and delete existing transactions.
+
+🎯 Budget Management
+- Create and manage monthly budgets.
+- Set budgets for individual spending categories.
+- Monitor spending against budget limits.
+- Receive budget alerts and notifications.
+
+ 🤖 AI-Powered Smart Insights
+- Generate AI-powered spending insights using Google Gemini.
+- Analyze spending patterns.
+- Compare monthly spending.
+- View spending forecasts and category breakdowns.
+- Receive personalized spending recommendations.
+- Access offline spending insights when AI is unavailable.
+
+ 📚 AI Insight History
+- Save previously generated AI insights.
+- Search saved insights.
+- Filter insights by date.
+- View previously generated insight details.
+- Export insight reports as PDF or TXT.
+- Delete saved history entries.
+
+ 📈 Analytics & Reports
+- Visualize spending patterns.
+- Review category-wise expenses.
+- Analyze daily and monthly spending.
+- Understand financial trends through charts and summaries.
+
+ 🔔 Notifications
+- Receive budget-related alerts.
+- Manage notification preferences.
+- Access budget notification history.
+
+
+
+🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Flutter | Cross-platform application development |
 | Dart | Application programming language |
-| SQLite / sqflite | Local transaction storage |
-| shared_preferences | Budget settings and preferences |
-| fl_chart | Financial charts and visualization |
-| Material Design 3 | Modern user interface |
+| SQLite | Local transaction and financial data storage |
+| SharedPreferences | Local preferences and AI insight history |
+| Google Gemini API | AI-powered spending insights |
+| REST API | Communication with the Gemini API |
+| fl_chart | Financial charts and visualizations |
+| PDF | PDF report generation |
+| File Saver | Exporting generated reports |
+
+
 
 ## 🏗️ Project Structure
 
 ```text
-lib/
-├── main.dart
-├── models/
-│   └── transaction.dart
-├── screens/
-│   ├── finance_dashboard.dart
-│   ├── analytics_screen.dart
-│   ├── transaction_history_screen.dart
-│   ├── category_budget_screen.dart
-│   ├── budget_notification_screen.dart
-│   └── smart_insights_screen.dart
-├── services/
-│   ├── database_helper.dart
-│   ├── budget_alert_service.dart
-│   └── spending_insights_service.dart
-└── widgets/
-    ├── budget_card.dart
-    ├── new_transaction.dart
-    └── spending_chart.dart
+smart_spend/
+│
+├── lib/
+│   ├── database/
+│   │   ├── database_initializer.dart
+│   │   ├── database_initializer_io.dart
+│   │   └── database_initializer_web.dart
+│   │
+│   ├── models/
+│   │   └── transaction.dart
+│   │
+│   ├── screens/
+│   │   ├── ai_insight_history_screen.dart
+│   │   ├── analytics_screen.dart
+│   │   ├── budget_notification_screen.dart
+│   │   ├── budget_notification_settings_screen.dart
+│   │   ├── category_budget_screen.dart
+│   │   ├── finance_dashboard.dart
+│   │   ├── smart_insights_screen.dart
+│   │   └── transaction_history_screen.dart
+│   │
+│   ├── services/
+│   │   ├── ai_insight_history_service.dart
+│   │   ├── ai_insight_service.dart
+│   │   ├── budget_alert_service.dart
+│   │   ├── database_helper.dart
+│   │   └── spending_insights_service.dart
+│   │
+│   ├── test/
+│   │
+│   ├── widgets/
+│   │   ├── ai_insight_card.dart
+│   │   ├── budget_card.dart
+│   │   ├── monthly_report_card.dart
+│   │   ├── new_transaction.dart
+│   │   ├── spending_chart.dart
+│   │   └── summary_cards.dart
+│   │
+│   └── main.dart
+│
+├── test/
+│   ├── ai_insight_service_test.dart
+│   └── widget_test.dart
+│
+├── pubspec.yaml
+├── pubspec.lock
+├── analysis_options.yaml
+├── .gitignore
+└── README.md
 ```
 
-*This structure highlights the main application components.*
+Folder Descriptions
 
-## 📸 Application Screenshots
+| Folder | Description |
+|---|---|
+| `database/` | Database initialization for supported platforms |
+| `models/` | Application data models |
+| `screens/` | Main application screens |
+| `services/` | Business logic, database operations and AI integration |
+| `widgets/` | Reusable UI components |
+| `test/` | Automated application tests |
 
-Screenshots will be added to showcase the dashboard, expense tracking, analytics, budget management, and smart insights interfaces.
 
-## 🚀 Getting Started
 
-### Prerequisites
+🚀 Getting Started
+
+ Prerequisites
+
+Make sure you have installed:
 
 - Flutter SDK
-- Dart SDK
-- VS Code or Android Studio
-- A supported device or development environment
+- Dart SDK (included with Flutter)
+- Android Studio or Visual Studio Code
+- Chrome (for running the web application)
+- Git
 
-### Installation
-
-**1. Clone the repository**
+ 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/smart_spend.git
+git clone:-https://github.com/Tharaka234/smartspend-ai1.git
 ```
 
-**2. Navigate to the project directory**
+ 2. Navigate to the Project
 
 ```bash
 cd smart_spend
 ```
 
-**3. Install dependencies**
+ 3. Install Dependencies
 
 ```bash
 flutter pub get
 ```
 
-**4. Run the application**
+ 4. Run the Application
+
+For Android:
 
 ```bash
 flutter run
 ```
 
-Replace `YOUR_USERNAME` with your GitHub username after creating the repository.
+For Chrome:
 
-## 🧪 Code Quality and Testing
+```bash
+flutter run -d chrome
+```
 
-The project has been checked using Flutter's analysis and testing tools.
+ 5. Configure Gemini AI (Optional)
+
+To enable AI-powered spending insights, obtain a Gemini API key from Google AI Studio.
+
+**Configure API Key in Android Studio:**
+
+1. Open the project in Android Studio.
+2. Navigate to **Run → Edit Configurations**.
+3. Select your Flutter run configuration.
+4. Find the **Additional Run Args** field.
+5. Add the following arguments:
+
+```text
+--dart-define=GEMINI_API_KEY=YOUR_API_KEY
+--dart-define=GEMINI_MODEL=gemini-2.5-flash
+```
+
+6. Replace `YOUR_API_KEY` with your Gemini API key.
+7. Apply the changes and run the application.
+
+
+🧪 Testing
+
+Run Flutter static analysis:
 
 ```bash
 flutter analyze
+```
+
+Run automated tests:
+
+```bash
 flutter test
 ```
 
-Latest local verification:
-
-- Flutter Analyze: No issues found
-- Flutter Test: 1 test passed
-
-Additional functional and integration testing is planned.
-
-## 🔮 Future Enhancements
-
-- Advanced spending predictions using machine learning
-- Exportable financial reports
-- Recurring expense management
-- Enhanced data visualizations
-- Optional cloud backup and synchronization
-
-## 📄 License
-
-License information will be added before public distribution.
-
 ---
 
-**Built with Flutter and Dart.**
+💾 Data Storage
 
-*Track smarter. Budget better. Spend wisely.*
+SmartSpend AI uses local storage technologies:
+
+- SQLite: Stores financial transactions and related application data.
+- SharedPreferences: Stores application preferences and saved AI insight history.
+
+Data is stored locally rather than automatically synchronized between devices.
+
+
+🎯 Project Goals
+
+The main goal of SmartSpend AI is to improve everyday financial management by combining:
+
+- Simple expense tracking.
+- Effective budget planning.
+- Meaningful financial analytics.
+- AI-assisted spending insights.
+- Convenient report generation.
+
+
+
+🔮 Future Improvements
+
+Potential future enhancements include:
+
+- Secure cloud synchronization.
+- User authentication and personalized profiles.
+- Advanced financial analytics.
+- More comprehensive financial reports.
+- Secure backend-based AI integration.
+- Cross-device data synchronization.
+
+
+👨‍💻 Developer
+
+Developed as a personal software development project to explore Flutter application development, local data management, financial analytics, and AI integration.
+
+
+
+SmartSpend AI – Track Smarter. Spend Better.💚
