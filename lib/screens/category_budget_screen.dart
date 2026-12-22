@@ -9,8 +9,7 @@ class CategoryBudgetScreen extends StatefulWidget {
   const CategoryBudgetScreen({super.key});
 
   @override
-  State<CategoryBudgetScreen> createState() =>
-      _CategoryBudgetScreenState();
+  State<CategoryBudgetScreen> createState() => _CategoryBudgetScreenState();
 }
 
 class _BudgetCategory {
@@ -21,8 +20,7 @@ class _BudgetCategory {
   const _BudgetCategory(this.name, this.icon, this.color);
 }
 
-class _CategoryBudgetScreenState
-    extends State<CategoryBudgetScreen> {
+class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
   static const bg = Color(0xFF07171E);
   static const surface = Color(0xFF10252D);
   static const surface2 = Color(0xFF17333A);
@@ -102,7 +100,8 @@ class _CategoryBudgetScreenState
   }
 
   String _money(double amount) {
-    final parts = amount.toStringAsFixed(2).split('.');
+    final sign = amount < 0 ? '-' : '';
+    final parts = amount.abs().toStringAsFixed(2).split('.');
     final digits = parts[0];
     final buffer = StringBuffer();
 
@@ -113,7 +112,7 @@ class _CategoryBudgetScreenState
       buffer.write(digits[i]);
     }
 
-    return 'Rs. ${buffer.toString()}.${parts[1]}';
+    return '${sign}Rs. $buffer.${parts[1]}';
   }
 
   Future<void> _loadData() async {
@@ -125,11 +124,8 @@ class _CategoryBudgetScreenState
     });
 
     try {
-      final transactions =
-      await DatabaseHelper.instance.getTransactions();
-
+      final transactions = await DatabaseHelper.instance.getTransactions();
       final prefs = await SharedPreferences.getInstance();
-
       final budgets = <String, double>{};
 
       for (final category in categories) {
@@ -158,10 +154,7 @@ class _CategoryBudgetScreenState
     if (_loading) return;
 
     setState(() {
-      _month = DateTime(
-        _month.year,
-        _month.month + offset,
-      );
+      _month = DateTime(_month.year, _month.month + offset);
     });
 
     await _loadData();
@@ -169,8 +162,7 @@ class _CategoryBudgetScreenState
 
   List<model.Transaction> get _monthlyTransactions {
     return _transactions.where((tx) {
-      return tx.date.year == _month.year &&
-          tx.date.month == _month.month;
+      return tx.date.year == _month.year && tx.date.month == _month.month;
     }).toList();
   }
 
@@ -178,8 +170,7 @@ class _CategoryBudgetScreenState
     return _monthlyTransactions
         .where(
           (tx) =>
-      tx.category.trim().toLowerCase() ==
-          category.toLowerCase(),
+      tx.category.trim().toLowerCase() == category.toLowerCase(),
     )
         .fold<double>(0, (sum, tx) => sum + tx.amount);
   }
@@ -201,129 +192,18 @@ class _CategoryBudgetScreenState
     if (_isEditingBudget || !mounted) return;
 
     _isEditingBudget = true;
-
-    final current = _budgets[category.name] ?? 0;
-
-    final controller = TextEditingController(
-      text: current > 0 ? current.toStringAsFixed(0) : '',
-    );
-
     double? amount;
 
     try {
       amount = await showDialog<double>(
         context: context,
         barrierDismissible: false,
-        builder: (dialogContext) {
-          String? validationError;
-          bool submitted = false;
-
-          return StatefulBuilder(
-            builder: (context, updateDialog) {
-              return AlertDialog(
-                scrollable: true,
-                backgroundColor: surface,
-                title: Text(
-                  '${category.name} Budget',
-                  style: const TextStyle(
-                    color: white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                content: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Set your spending limit for this month.',
-                        style: TextStyle(color: muted),
-                      ),
-                      const SizedBox(height: 18),
-                      TextField(
-                        controller: controller,
-                        autofocus: false,
-                        maxLines: 1,
-                        keyboardType:
-                        const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[0-9.]'),
-                          ),
-                        ],
-                        style: const TextStyle(color: white),
-                        decoration: InputDecoration(
-                          labelText: 'Budget amount (Rs.)',
-                          labelStyle:
-                          const TextStyle(color: muted),
-                          errorText: validationError,
-                          enabledBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(color: border),
-                          ),
-                          focusedBorder: const OutlineInputBorder(
-                            borderSide:
-                            BorderSide(color: emerald),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'Enter 0 to remove this category budget.',
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: submitted
-                        ? null
-                        : () {
-                      submitted = true;
-                      Navigator.pop(dialogContext);
-                    },
-                    child: const Text('Cancel'),
-                  ),
-                  FilledButton(
-                    onPressed: submitted
-                        ? null
-                        : () {
-                      final parsed = double.tryParse(
-                        controller.text.trim(),
-                      );
-
-                      if (parsed == null ||
-                          !parsed.isFinite ||
-                          parsed < 0) {
-                        updateDialog(() {
-                          validationError =
-                          'Enter a valid amount (0 or more)';
-                        });
-                        return;
-                      }
-
-                      submitted = true;
-                      Navigator.pop(dialogContext, parsed);
-                    },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: emerald,
-                      foregroundColor: bg,
-                    ),
-                    child: const Text('Save Budget'),
-                  ),
-                ],
-              );
-            },
-          );
-        },
+        builder: (_) => _BudgetDialog(
+          categoryName: category.name,
+          current: _budgets[category.name] ?? 0,
+        ),
       );
     } finally {
-      controller.dispose();
       _isEditingBudget = false;
     }
 
@@ -389,10 +269,7 @@ class _CategoryBudgetScreenState
           const SizedBox(height: 15),
           Text(
             label,
-            style: const TextStyle(
-              color: muted,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: muted, fontSize: 12),
           ),
           const SizedBox(height: 7),
           FittedBox(
@@ -445,18 +322,14 @@ class _CategoryBudgetScreenState
         const gap = 12.0;
 
         final itemWidth =
-            (constraints.maxWidth - gap * (columns - 1)) /
-                columns;
+            (constraints.maxWidth - gap * (columns - 1)) / columns;
 
         return Wrap(
           spacing: gap,
           runSpacing: gap,
           children: [
             for (final card in cards)
-              SizedBox(
-                width: itemWidth,
-                child: card,
-              ),
+              SizedBox(width: itemWidth, child: card),
           ],
         );
       },
@@ -472,9 +345,7 @@ class _CategoryBudgetScreenState
     final percentage = progress * 100;
 
     final overBudget = budget > 0 && spent >= budget;
-
-    final nearLimit =
-        budget > 0 && spent >= budget * 0.8 && !overBudget;
+    final nearLimit = budget > 0 && spent >= budget * 0.8 && !overBudget;
 
     final statusColor = overBudget
         ? danger
@@ -515,13 +386,8 @@ class _CategoryBudgetScreenState
               ),
               IconButton(
                 tooltip: 'Edit ${category.name} budget',
-                onPressed: _isEditingBudget
-                    ? null
-                    : () => _editBudget(category),
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  color: muted,
-                ),
+                onPressed: () => _editBudget(category),
+                icon: const Icon(Icons.edit_outlined, color: muted),
               ),
             ],
           ),
@@ -539,9 +405,7 @@ class _CategoryBudgetScreenState
                 ),
               ),
               Text(
-                budget > 0
-                    ? '${percentage.toStringAsFixed(0)}%'
-                    : 'Not set',
+                budget > 0 ? '${percentage.toStringAsFixed(0)}%' : 'Not set',
                 style: TextStyle(
                   color: statusColor,
                   fontWeight: FontWeight.bold,
@@ -557,8 +421,7 @@ class _CategoryBudgetScreenState
               value: progress.clamp(0.0, 1.0),
               minHeight: 10,
               backgroundColor: surface2,
-              valueColor:
-              AlwaysStoppedAnimation<Color>(statusColor),
+              valueColor: AlwaysStoppedAnimation<Color>(statusColor),
             ),
           ),
           const SizedBox(height: 12),
@@ -569,10 +432,7 @@ class _CategoryBudgetScreenState
                   budget > 0
                       ? 'Budget: ${_money(budget)}'
                       : 'No budget configured',
-                  style: const TextStyle(
-                    color: muted,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: muted, fontSize: 12),
                 ),
               ),
               if (budget > 0)
@@ -628,21 +488,14 @@ class _CategoryBudgetScreenState
 
   Widget _buildMonthSelector() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: _decoration(),
       child: Row(
         children: [
           IconButton(
             tooltip: 'Previous month',
-            onPressed:
-            _loading ? null : () => _changeMonth(-1),
-            icon: const Icon(
-              Icons.chevron_left_rounded,
-              color: white,
-            ),
+            onPressed: _loading ? null : () => _changeMonth(-1),
+            icon: const Icon(Icons.chevron_left_rounded, color: white),
           ),
           Expanded(
             child: Column(
@@ -671,12 +524,8 @@ class _CategoryBudgetScreenState
           ),
           IconButton(
             tooltip: 'Next month',
-            onPressed:
-            _loading ? null : () => _changeMonth(1),
-            icon: const Icon(
-              Icons.chevron_right_rounded,
-              color: white,
-            ),
+            onPressed: _loading ? null : () => _changeMonth(1),
+            icon: const Icon(Icons.chevron_right_rounded, color: white),
           ),
         ],
       ),
@@ -731,18 +580,12 @@ class _CategoryBudgetScreenState
               Expanded(
                 child: Text(
                   '${_money(_totalSpent)} of ${_money(_totalBudget)}',
-                  style: const TextStyle(
-                    color: muted,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: muted, fontSize: 12),
                 ),
               ),
               Text(
                 '${(progress * 100).toStringAsFixed(0)}%',
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(color: color, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -753,8 +596,7 @@ class _CategoryBudgetScreenState
               value: progress.clamp(0.0, 1.0),
               minHeight: 12,
               backgroundColor: surface2,
-              valueColor:
-              AlwaysStoppedAnimation<Color>(color),
+              valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
         ],
@@ -793,12 +635,9 @@ class _CategoryBudgetScreenState
           onRefresh: _loadData,
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 1100,
-              ),
+              constraints: const BoxConstraints(maxWidth: 1100),
               child: ListView(
-                physics:
-                const AlwaysScrollableScrollPhysics(),
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(18),
                 children: [
                   const Text(
@@ -821,9 +660,7 @@ class _CategoryBudgetScreenState
                     const Padding(
                       padding: EdgeInsets.all(50),
                       child: Center(
-                        child: CircularProgressIndicator(
-                          color: emerald,
-                        ),
+                        child: CircularProgressIndicator(color: emerald),
                       ),
                     )
                   else if (_error != null)
@@ -836,8 +673,7 @@ class _CategoryBudgetScreenState
                           Text(
                             'Unable to load budgets:\n$_error',
                             textAlign: TextAlign.center,
-                            style:
-                            const TextStyle(color: danger),
+                            style: const TextStyle(color: danger),
                           ),
                           const SizedBox(height: 12),
                           FilledButton(
@@ -863,22 +699,17 @@ class _CategoryBudgetScreenState
                       const SizedBox(height: 6),
                       const Text(
                         'Tap the edit icon to set a spending limit.',
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: muted, fontSize: 12),
                       ),
                       const SizedBox(height: 16),
                       LayoutBuilder(
                         builder: (context, constraints) {
-                          final columns =
-                          constraints.maxWidth >= 720 ? 2 : 1;
+                          final columns = constraints.maxWidth >= 720 ? 2 : 1;
 
                           const gap = 14.0;
 
                           final itemWidth =
-                              (constraints.maxWidth -
-                                  (columns - 1) * gap) /
+                              (constraints.maxWidth - (columns - 1) * gap) /
                                   columns;
 
                           return Wrap(
@@ -888,8 +719,7 @@ class _CategoryBudgetScreenState
                               for (final category in categories)
                                 SizedBox(
                                   width: itemWidth,
-                                  child:
-                                  _buildCategoryCard(category),
+                                  child: _buildCategoryCard(category),
                                 ),
                             ],
                           );
@@ -898,10 +728,7 @@ class _CategoryBudgetScreenState
                       const SizedBox(height: 22),
                       const Text(
                         'Budgets are saved separately for each month. Expenses are loaded from your local database.',
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: muted, fontSize: 12),
                       ),
                     ],
                 ],
@@ -910,6 +737,127 @@ class _CategoryBudgetScreenState
           ),
         ),
       ),
+    );
+  }
+}
+
+// The dialog owns its controller, so the controller is disposed only
+// after the dialog is fully removed from the screen.
+class _BudgetDialog extends StatefulWidget {
+  final String categoryName;
+  final double current;
+
+  const _BudgetDialog({
+    required this.categoryName,
+    required this.current,
+  });
+
+  @override
+  State<_BudgetDialog> createState() => _BudgetDialogState();
+}
+
+class _BudgetDialogState extends State<_BudgetDialog> {
+  late final TextEditingController _controller;
+  String? _validationError;
+  bool _submitted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.current > 0 ? widget.current.toStringAsFixed(2) : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _close([double? value]) {
+    if (_submitted) return;
+    _submitted = true;
+    Navigator.pop(context, value);
+  }
+
+  void _save() {
+    final parsed = double.tryParse(_controller.text.trim());
+
+    if (parsed == null || !parsed.isFinite || parsed < 0) {
+      setState(() {
+        _validationError = 'Enter a valid amount (0 or more)';
+      });
+      return;
+    }
+
+    _close(parsed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const white = _CategoryBudgetScreenState.white;
+    const muted = _CategoryBudgetScreenState.muted;
+    const emerald = _CategoryBudgetScreenState.emerald;
+
+    return AlertDialog(
+      scrollable: true,
+      backgroundColor: _CategoryBudgetScreenState.surface,
+      title: Text(
+        '${widget.categoryName} Budget',
+        style: const TextStyle(color: white, fontWeight: FontWeight.bold),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Set your spending limit for this month.',
+            style: TextStyle(color: muted),
+          ),
+          const SizedBox(height: 18),
+          TextField(
+            controller: _controller,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+            ],
+            style: const TextStyle(color: white),
+            decoration: InputDecoration(
+              labelText: 'Budget amount (Rs.)',
+              labelStyle: const TextStyle(color: muted),
+              errorText: _validationError,
+              enabledBorder: const OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: _CategoryBudgetScreenState.border,
+                ),
+              ),
+              focusedBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: emerald),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Enter 0 to remove this category budget.',
+            style: TextStyle(color: muted, fontSize: 12),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => _close(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _save,
+          style: FilledButton.styleFrom(
+            backgroundColor: emerald,
+            foregroundColor: _CategoryBudgetScreenState.bg,
+          ),
+          child: const Text('Save Budget'),
+        ),
+      ],
     );
   }
 }

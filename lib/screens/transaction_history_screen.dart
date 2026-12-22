@@ -1057,6 +1057,11 @@ class _TransactionHistoryScreenState
       List<String> options,
       ValueChanged<String?> onChanged,
       ) {
+    final noLine = UnderlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide.none,
+    );
+
     return DropdownButtonFormField<String>(
       initialValue: value,
       key: ValueKey('$label:$value'),
@@ -1068,22 +1073,15 @@ class _TransactionHistoryScreenState
         labelStyle: const TextStyle(color: muted),
         filled: true,
         fillColor: surface2,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
+        contentPadding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+        border: noLine,
+        enabledBorder: noLine,
+        focusedBorder: noLine,
       ),
       items: options.map((option) {
         return DropdownMenuItem(
           value: option,
-          child: Text(
-            option,
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text(option, overflow: TextOverflow.ellipsis),
         );
       }).toList(),
       onChanged: onChanged,

@@ -77,7 +77,7 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
       final text =
       await _aiService.generate(insights, forceRefresh: forceRefresh);
 
-// Save AI result to history
+      // Save AI result to history
       try {
         await AiInsightHistoryService.save(text);
       } catch (e) {
@@ -99,8 +99,6 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
   }
 
   Widget _aiCoach(SpendingInsights data) {
-    // Hidden when no API key is configured: the app then shows only the
-    // offline rule-based recommendations.
     if (data.transactionCount == 0) {
       return const SizedBox.shrink();
     }
@@ -115,8 +113,10 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
             child: CircularProgressIndicator(strokeWidth: 2, color: emerald),
           ),
           SizedBox(width: 12),
-          Text('Analysing your spending...',
-              style: TextStyle(color: muted, fontSize: 13)),
+          Expanded(
+            child: Text('Analysing your spending...',
+                style: TextStyle(color: muted, fontSize: 13)),
+          ),
         ],
       );
     } else if (_aiError != null) {
@@ -241,89 +241,198 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
   Widget _scoreCard(SpendingInsights data) {
     final available = data.monthlyBudget > 0 && data.transactionCount > 0;
     final score = data.financialHealthScore;
-    final status = !available ? 'Not available' : score >= 85 ? 'Excellent' : score >= 70 ? 'Good' : score >= 55 ? 'Fair' : 'Needs attention';
-    final scoreColor = !available ? muted : score >= 70 ? emerald : score >= 55 ? warning : danger;
+    final status = !available
+        ? 'Not available'
+        : score >= 85
+        ? 'Excellent'
+        : score >= 70
+        ? 'Good'
+        : score >= 55
+        ? 'Fair'
+        : 'Needs attention';
+    final scoreColor = !available
+        ? muted
+        : score >= 70
+        ? emerald
+        : score >= 55
+        ? warning
+        : danger;
+
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF0C594D), Color(0xFF10252D)]),
+        gradient: const LinearGradient(
+            colors: [Color(0xFF0C594D), Color(0xFF10252D)]),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: border),
       ),
-      child: Row(children: [
-        SizedBox(width: 88, height: 88, child: Stack(alignment: Alignment.center, children: [
-          SizedBox.expand(child: CircularProgressIndicator(value: available ? score / 100 : 0,
-              strokeWidth: 8, backgroundColor: Colors.white12, valueColor: AlwaysStoppedAnimation<Color>(scoreColor))),
-          Text(available ? '$score' : '—', style: const TextStyle(color: white, fontSize: 27, fontWeight: FontWeight.w900)),
-        ])),
-        const SizedBox(width: 18),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Spending Health Indicator', style: TextStyle(color: white, fontSize: 17, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          Text(status, style: TextStyle(color: scoreColor, fontSize: 15, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Text(available
-              ? 'Based on your monthly budget, projected spending and spending trend. Not a credit score or financial assessment.'
-              : 'Set a monthly budget and record expenses to calculate your spending health indicator.',
-              style: const TextStyle(color: mint, fontSize: 11, height: 1.5)),
-        ])),
-      ]),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 88,
+            height: 88,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: available ? score / 100 : 0,
+                    strokeWidth: 8,
+                    backgroundColor: Colors.white12,
+                    valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
+                  ),
+                ),
+                Text(available ? '$score' : '—',
+                    style: const TextStyle(
+                        color: white,
+                        fontSize: 27,
+                        fontWeight: FontWeight.w900)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Spending Health Indicator',
+                    style: TextStyle(
+                        color: white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                Text(status,
+                    style: TextStyle(
+                        color: scoreColor,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Text(
+                  available
+                      ? 'Based on your monthly budget, projected spending and spending trend. Not a credit score or financial assessment.'
+                      : 'Set a monthly budget and record expenses to calculate your spending health indicator.',
+                  style:
+                  const TextStyle(color: mint, fontSize: 11, height: 1.5),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _accurateComparison(SpendingInsights data) {
     final hasBaseline = data.previousSamePeriodTotal > 0;
     final change = data.monthlyChangePercent;
-    return _panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _heading('Same-Period Monthly Comparison', subtitle: 'Matching calendar days, not a full-month comparison'),
-      const SizedBox(height: 14),
-      Text('This month to date: ${_money(data.currentMonthTotal)}', style: const TextStyle(color: white)),
-      const SizedBox(height: 5),
-      Text('Previous month, first ${data.comparisonDays} days: ${_money(data.previousSamePeriodTotal)}', style: const TextStyle(color: muted)),
-      const SizedBox(height: 12),
-      Text(!hasBaseline ? 'No comparable previous spending baseline'
-          : '${change > 0 ? '+' : ''}${change.toStringAsFixed(1)}% ${change > 0 ? 'increase' : change < 0 ? 'decrease' : 'change'}',
-          style: TextStyle(color: !hasBaseline ? muted : change > 0 ? danger : emerald, fontSize: 16, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 7),
-      const Text('If the previous month was shorter, comparison stops on its last day. Missing records can affect the result.', style: TextStyle(color: muted, fontSize: 11)),
-    ]));
+
+    return _panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _heading('Same-Period Monthly Comparison',
+              subtitle: 'Matching calendar days, not a full-month comparison'),
+          const SizedBox(height: 14),
+          Text('This month to date: ${_money(data.currentMonthTotal)}',
+              style: const TextStyle(color: white)),
+          const SizedBox(height: 5),
+          Text(
+              'Previous month, first ${data.comparisonDays} days: ${_money(data.previousSamePeriodTotal)}',
+              style: const TextStyle(color: muted)),
+          const SizedBox(height: 12),
+          Text(
+            !hasBaseline
+                ? 'No comparable previous spending baseline'
+                : '${change > 0 ? '+' : ''}${change.toStringAsFixed(1)}% ${change > 0 ? 'increase' : change < 0 ? 'decrease' : 'change'}',
+            style: TextStyle(
+                color: !hasBaseline
+                    ? muted
+                    : change > 0
+                    ? danger
+                    : emerald,
+                fontSize: 16,
+                fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 7),
+          const Text(
+              'If the previous month was shorter, comparison stops on its last day. Missing records can affect the result.',
+              style: TextStyle(color: muted, fontSize: 11)),
+        ],
+      ),
+    );
   }
 
   Widget _budgetForecastCard(SpendingInsights data) {
     if (data.monthlyBudget <= 0) {
-      return _panel(child: const Row(children: [
-        Icon(Icons.info_outline_rounded, color: warning), SizedBox(width: 12),
-        Expanded(child: Text('Set your monthly budget on the Dashboard to enable the budget forecast.', style: TextStyle(color: muted))),
-      ]));
+      return _panel(
+        child: const Row(
+          children: [
+            Icon(Icons.info_outline_rounded, color: warning),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                  'Set your monthly budget on the Dashboard to enable the budget forecast.',
+                  style: TextStyle(color: muted)),
+            ),
+          ],
+        ),
+      );
     }
+
     final overBudget = data.projectedBudgetDifference < 0;
-    return _panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _heading('Budget Forecast', subtitle: 'Estimate based on your current calendar-day spending rate'),
-      const SizedBox(height: 16),
-      _forecastLine('Monthly budget', _money(data.monthlyBudget)),
-      _forecastLine('Spent so far', _money(data.currentMonthTotal)),
-      _forecastLine('Daily average', _money(data.dailyAverage)),
-      _forecastLine('Projected month total', _money(data.projectedMonthTotal)),
-      const Divider(color: border, height: 24),
-      Text(overBudget
-          ? 'Possible overspending: ${_money(data.projectedBudgetDifference.abs())}'
-          : 'Projected budget remaining: ${_money(data.projectedBudgetDifference)}',
-          style: TextStyle(color: overBudget ? danger : emerald, fontWeight: FontWeight.w800, fontSize: 15)),
-      const SizedBox(height: 8),
-      const Text('This is an estimate, not a guaranteed future expense.', style: TextStyle(color: muted, fontSize: 11)),
-    ]));
+
+    return _panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _heading('Budget Forecast',
+              subtitle:
+              'Estimate based on your current calendar-day spending rate'),
+          const SizedBox(height: 16),
+          _forecastLine('Monthly budget', _money(data.monthlyBudget)),
+          _forecastLine('Spent so far', _money(data.currentMonthTotal)),
+          _forecastLine('Daily average', _money(data.dailyAverage)),
+          _forecastLine(
+              'Projected month total', _money(data.projectedMonthTotal)),
+          const Divider(color: border, height: 24),
+          Text(
+            overBudget
+                ? 'Possible overspending: ${_money(data.projectedBudgetDifference.abs())}'
+                : 'Projected budget remaining: ${_money(data.projectedBudgetDifference)}',
+            style: TextStyle(
+                color: overBudget ? danger : emerald,
+                fontWeight: FontWeight.w800,
+                fontSize: 15),
+          ),
+          const SizedBox(height: 8),
+          const Text('This is an estimate, not a guaranteed future expense.',
+              style: TextStyle(color: muted, fontSize: 11)),
+        ],
+      ),
+    );
   }
 
   Widget _forecastLine(String label, String value) => Padding(
     padding: const EdgeInsets.only(bottom: 9),
-    child: Row(children: [Expanded(child: Text(label, style: const TextStyle(color: muted))),
-      Flexible(child: Text(value, textAlign: TextAlign.end, style: const TextStyle(color: white, fontWeight: FontWeight.w700)))]),
+    child: Row(
+      children: [
+        Expanded(
+            child: Text(label, style: const TextStyle(color: muted))),
+        Flexible(
+          child: Text(value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                  color: white, fontWeight: FontWeight.w700)),
+        ),
+      ],
+    ),
   );
 
   Widget _trendChart(SpendingInsights data) {
     final days = data.dailySpending;
     final maxValue = days.fold<double>(
         0, (max, item) => item.amount > max ? item.amount : max);
+
     return _panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,6 +484,9 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
                                     day == days.last
                                     ? '${day.date.day}'
                                     : '',
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.visible,
                                 style: const TextStyle(
                                     color: muted, fontSize: 9),
                               ),
@@ -396,6 +508,7 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
 
   Widget _categoryCard(SpendingInsights data) {
     final colors = [emerald, const Color(0xFF8FAAFF), warning, mint, danger];
+
     return _panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -471,9 +584,8 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
                       : recommendation.type == 'success'
                       ? Icons.check_circle_outline_rounded
                       : Icons.lightbulb_outline_rounded,
-                  color: recommendation.type == 'warning'
-                      ? warning
-                      : emerald,
+                  color:
+                  recommendation.type == 'warning' ? warning : emerald,
                   size: 26,
                 ),
                 const SizedBox(width: 12),
@@ -513,13 +625,20 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
       _metric('Average transaction', _money(data.averageTransaction),
           Icons.receipt_long_rounded),
     ];
-    return GridView.count(
-      crossAxisCount: desktop ? 4 : 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: desktop ? 1.25 : 1.12,
+
+    // Card height grows with the phone's font size setting.
+    final cardHeight = 75 + MediaQuery.textScalerOf(context).scale(110);
+
+    return GridView(
+      padding: EdgeInsets.zero,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: desktop ? 4 : 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        mainAxisExtent: cardHeight,
+      ),
       children: metrics,
     );
   }
@@ -607,24 +726,29 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _heading('Your Financial Overview',
-                              subtitle: 'Insights calculated from saved transactions'),
+                              subtitle:
+                              'Insights calculated from saved transactions'),
                           const SizedBox(height: 20),
                           if (_loading)
                             const Padding(
                               padding: EdgeInsets.symmetric(vertical: 80),
                               child: Center(
-                                child: CircularProgressIndicator(color: emerald),
+                                child:
+                                CircularProgressIndicator(color: emerald),
                               ),
                             )
                           else if (_error != null)
                             _panel(
                               child: Column(
                                 children: [
-                                  const Icon(Icons.error_outline, color: danger),
+                                  const Icon(Icons.error_outline,
+                                      color: danger),
                                   const SizedBox(height: 10),
                                   Text('Could not load insights: $_error',
                                       style: const TextStyle(color: white)),
-                                  TextButton(onPressed: _load, child: const Text('Retry')),
+                                  TextButton(
+                                      onPressed: _load,
+                                      child: const Text('Retry')),
                                 ],
                               ),
                             )
@@ -643,4 +767,3 @@ class _SmartInsightsScreenState extends State<SmartInsightsScreen> {
     );
   }
 }
-
